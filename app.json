@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "VibeLane",
+    "slug": "vibelane",
+    "scheme": "vibelane",
+    "version": "0.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#14171A",
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "VibeLane",
+      "shortName": "VibeLane",
+      "themeColor": "#14171A",
+      "backgroundColor": "#14171A"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
