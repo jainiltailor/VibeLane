@@ -94,7 +94,7 @@ export async function readSong(file: File, language: Language | null): Promise<S
     energy,
     durationSeconds: analysis?.durationSeconds ?? tags.durationSeconds ?? null,
     fileName: file.name,
-    folder: file.webkitRelativePath.split('/').slice(0, -1).join('/'),
+    folder: (file.webkitRelativePath ?? '').split('/').slice(0, -1).join('/'),
     sizeBytes: file.size,
     addedAt: Date.now(),
     checked: false,

@@ -21,8 +21,15 @@ export function pickAudioFiles(kind: 'files' | 'folder'): Promise<File[]> {
     input.multiple = true;
     if (kind === 'folder') input.webkitdirectory = true;
     else input.accept = 'audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus';
-    input.addEventListener('change', () => resolve([...(input.files ?? [])].filter(isAudioFile)));
-    input.addEventListener('cancel', () => resolve([]));
+    // Safari can lose the choice if the input isn't on the page.
+    input.hidden = true;
+    document.body.append(input);
+    const finish = (files: File[]) => {
+      input.remove();
+      resolve(files);
+    };
+    input.addEventListener('change', () => finish([...(input.files ?? [])].filter(isAudioFile)));
+    input.addEventListener('cancel', () => finish([]));
     input.click();
   });
 }
