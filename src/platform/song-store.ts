@@ -5,6 +5,12 @@ const SONGS = 'songs';
 /** Kept apart from the details, so listing thousands of songs doesn't load their audio. */
 const FILES = 'files';
 
+/** Raw bytes, because Safari can refuse to store Blobs, such as in private windows. */
+interface StoredFile {
+  bytes: ArrayBuffer;
+  type: string;
+}
+
 let opening: Promise<IDBDatabase> | null = null;
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -43,10 +49,11 @@ export async function listSongs(): Promise<Song[]> {
   return songs.sort((a, b) => a.addedAt - b.addedAt);
 }
 
-export function saveSong(song: Song, file: Blob): Promise<void> {
+export async function saveSong(song: Song, file: Blob): Promise<void> {
+  const stored: StoredFile = { bytes: await file.arrayBuffer(), type: file.type };
   return run([SONGS, FILES], 'readwrite', (t) => {
     t.objectStore(SONGS).put(song);
-    t.objectStore(FILES).put(file, song.id);
+    t.objectStore(FILES).put(stored, song.id);
   });
 }
 
@@ -66,9 +73,12 @@ export function deleteSongs(ids: readonly string[]): Promise<void> {
 }
 
 export async function readSongFile(id: string): Promise<Blob> {
-  const file = await run<Blob | undefined>([FILES], 'readonly', (t) => t.objectStore(FILES).get(id));
-  if (!file) throw new Error('Song file is missing');
-  return file;
+  const stored = await run<StoredFile | Blob | undefined>([FILES], 'readonly', (t) =>
+    t.objectStore(FILES).get(id),
+  );
+  if (!stored) throw new Error('Song file is missing');
+  // Songs added by earlier versions were stored as Blobs.
+  return stored instanceof Blob ? stored : new Blob([stored.bytes], { type: stored.type });
 }
 
 /** Asks the browser not to clear the songs when space runs low. */

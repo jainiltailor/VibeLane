@@ -125,7 +125,8 @@ export class MusicEngine {
       });
       return;
     }
-    for (const deck of this.options.decks) deck.unlock();
+    // A spare player that is never used would confuse the lock screen on iPhone.
+    for (const deck of this.options.canFade ? this.options.decks : [this.deck]) deck.unlock();
     this.failed.clear();
     void this.changeTo(this.pick(), 0);
   };

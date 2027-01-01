@@ -13,6 +13,7 @@ import { colors, fonts, radius, spacing } from '@/constants/theme';
 import { useLibrary } from '@/context/library';
 import { usePreferences } from '@/context/preferences';
 import { useTraffic } from '@/context/traffic';
+import { shouldAddToHomeScreen } from '@/platform/home-screen';
 import { canPickFolder, pickAudioFiles } from '@/platform/pick-files';
 import type { Language, RoadState, Song } from '@/types';
 
@@ -107,6 +108,13 @@ export default function LibraryScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             <ScreenHeader title="My music" />
+
+            {shouldAddToHomeScreen() && (
+              <Text style={styles.warning}>
+                Before adding songs, tap Share, then Add to Home Screen, and open VibeLane from there.
+                Songs added in this tab won’t move across, and Safari may clear them.
+              </Text>
+            )}
 
             <View style={styles.block}>
               <Text style={styles.label}>Language of the songs you’re adding</Text>
